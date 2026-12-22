@@ -30,20 +30,33 @@ export default async function Page({ params }) {
       <Link className="text-link" href="/projects">
         <FiArrowLeft /> All projects
       </Link>
+      {p.team && <div className="eyebrow">Team project</div>}
       <h1>{p.title}</h1>
       <p>{p.summary}</p>
       <TechnologyTags tags={p.tags} />
       <div className="row">
-        <a className="button" href={"https://" + p.site + ".vercel.app/"}>
-          Live demo <FiArrowUpRight />
-        </a>
+        {p.demo && (
+          <a className="button" href={p.demo}>
+            Live demo <FiArrowUpRight />
+          </a>
+        )}
         <a
-          className="button secondary"
+          className={p.demo ? "button secondary" : "button"}
           href={"https://github.com/kawser0x/" + p.repo}
         >
           <FiGithub />
           Source code
         </a>
+        {p.guide && (
+          <a
+            className="text-link"
+            href={
+              "https://github.com/kawser0x/" + p.repo + "/blob/HEAD/" + p.guide
+            }
+          >
+            Local demo guide (Bangla) <FiArrowUpRight />
+          </a>
+        )}
         {p.server && (
           <a
             className="text-link"

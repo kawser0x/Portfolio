@@ -17,7 +17,7 @@ Set these values in the hosting environment or in an untracked `.env.local` for 
 
 ## Updating content
 
-- Edit `src/projects.js` for project descriptions, repository links and technical decisions. The same data generates the cards and detail routes. Images in `public` use each demo's Vercel subdomain as the filename. Fitness For Life and StudyNook use homepage captures. Book Hopper uses the banner from its project repository.
+- Edit `src/projects.js` for project descriptions, repositories and optional demo URLs. The same data generates the cards and detail routes. Projects with `logo: true` use `public/<slug>.png` from their repositories. Other projects use the preview filename specified by `image`.
 - Edit `src/component/Links.jsx` to update the résumé, email or public profiles.
 - The homepage and About page load `/api/activity` on visit and check again every ten minutes while visible. No token or scheduled job is required. The route reads the [public GitHub feed](https://github.com/kawser0x.atom) and the [Codeforces profile](https://codeforces.com/profile/kawser0x) via user.status and user.rating. The chart shows up to 30 recent contests. Totals cover all rated contests and unique accepted problems.
 - The contribution calendar reads the [public GitHub calendar](https://github.com/users/kawser0x/contributions). It uses the daily counts from GitHub’s tooltips and the color levels from its calendar cells. Changes to GitHub’s markup may require updating the parser in `src/app/api/activity/route.js`.

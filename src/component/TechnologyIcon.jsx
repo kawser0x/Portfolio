@@ -7,6 +7,8 @@ import {
   SiGithub,
   SiNextdotjs,
   SiSublimetext,
+  SiSocketdotio,
+  SiSqlite,
 } from "react-icons/si";
 
 const logos = {
@@ -38,12 +40,15 @@ const logos = {
   JWT: "jwt",
   "Better Auth": SiBetterauth,
   Swiper: "swiper",
+  "Socket.IO": SiSocketdotio,
+  SQLite: SiSqlite,
 };
 
 const colors = {
   "REST APIs": "var(--accent)",
   "Sublime Text": "#ff9800",
   Stripe: "#635bff",
+  SQLite: "#44a8dc",
 };
 
 export default function TechnologyIcon({ name, size = 22 }) {
@@ -52,7 +57,11 @@ export default function TechnologyIcon({ name, size = 22 }) {
   return typeof Icon === "string" ? (
     <Image src={`/skills/${Icon}.svg`} alt="" width={size} height={size} />
   ) : (
-    <Icon aria-hidden="true" size={size} color={colors[name] ?? "var(--text)"} />
+    <Icon
+      aria-hidden="true"
+      size={size}
+      color={colors[name] ?? "var(--text)"}
+    />
   );
 }
 

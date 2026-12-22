@@ -2,7 +2,7 @@ import Projects from "@/component/Projects";
 export const metadata = {
   title: "Projects",
   description:
-    "Case studies on Stripe payments, booking conflicts and catalog search.",
+    "Explore six software projects covering campus collaboration, event booking, local networking, payments and search.",
 };
 export default function Page() {
   return <Projects standalone />;

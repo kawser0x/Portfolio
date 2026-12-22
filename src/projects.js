@@ -1,8 +1,80 @@
+// Newest first. The homepage features the first three entries.
 export const projects = [
+  {
+    slug: "unity-grid",
+    title: "Unity-Grid",
+    repo: "Unity-Grid",
+    image: "unity-grid",
+    demo: "https://unity-grid-qqev.vercel.app/",
+    team: true,
+    tags: ["React", "Express", "MongoDB", "Socket.IO"],
+    summary:
+      "A campus hub for department notices, club events and blood donation requests. During a crisis, teams can track urgent requests and coordinate relief.",
+    problem:
+      "A request for help can disappear in a busy campus group chat. During a flood, volunteers need to know which requests are urgent, which are already being handled and where help is still needed.",
+    decision:
+      "Our team built a React client and an Express API around a shared MongoDB database. We kept crisis tickets separate from chat messages. Each ticket records priority, status and field notes, while Socket.IO supports live conversations between participants.",
+    flow: [
+      "Submit a request",
+      "Review priority",
+      "Record field updates",
+      "Resolve the ticket",
+    ],
+    result:
+      "Coordinators can follow a request from Open to In Progress to Resolved without reconstructing its history from messages. The same platform also keeps records of relief donations and expenses.",
+    next: "I would test how the team sees a ticket when two volunteers update it at once or one reconnects after losing mobile coverage.",
+  },
+  {
+    slug: "eventsphere",
+    title: "EventSphere",
+    repo: "EventSphere",
+    demo: "https://eventsphere-bd.onrender.com/",
+    image: "eventsphere",
+    tags: ["Next.js", "TypeScript", "PHP", "MySQL", "Better Auth"],
+    summary:
+      "An event marketplace for Bangladesh. Customers compare concerts, workshops, venues and wedding packages by date, location, budget and group size.",
+    problem:
+      "A venue that fits a customer’s budget may have no space on the requested date. Customers and organizers need a clear distinction between a booking request and a confirmed reservation.",
+    decision:
+      "The Next.js frontend handles sign-in with Better Auth. A PHP API built with Slim manages listings and reservations. Both services share a MySQL-compatible database. Each request starts as Pending until the organizer confirms or rejects it.",
+    flow: [
+      "Filter listings",
+      "Request a booking",
+      "Organizer reviews",
+      "Track booking status",
+    ],
+    result:
+      "Customers see prices in Bangladeshi taka and schedules in Dhaka time. They can track requests and review completed bookings. Administrators can verify organizers and moderate reviews.",
+    next: "I would test whether an organizer can accidentally confirm two competing requests for the same venue and time from different browser tabs.",
+  },
+  {
+    slug: "campuschat",
+    title: "CampusChat",
+    repo: "CampusChat",
+    logo: true,
+    guide: "DEMO_BANGLA.md",
+    tags: ["Python", "SQLite", "JavaScript", "HTML", "CSS"],
+    summary:
+      "A browser-based chat app for a shared Wi-Fi network or mobile hotspot. A laptop hosts the room, and classmates join from their phones with a QR code.",
+    problem:
+      "For a networking demonstration, classmates needed to exchange messages between devices without a cloud server or a separate app installation. The project also needed to make the path of a message easy to explain.",
+    decision:
+      "The sender’s browser posts a message over HTTP. The Python server checks access and saves it in SQLite. A Server-Sent Event tells the receiving browser to fetch the updated conversation, so it does not have to poll continuously.",
+    flow: [
+      "Send HTTP POST",
+      "Save to SQLite",
+      "Notify via SSE",
+      "Fetch with HTTP GET",
+    ],
+    result:
+      "Guests join through a ten-minute invite and can use direct messages, groups, replies and attachments. The host can send announcements. The demo also runs on localhost. It uses unencrypted HTTP, so it is intended for trusted networks.",
+    next: "I would disconnect a phone mid-conversation, reconnect it and check that messages appear in order without gaps or duplicates.",
+  },
   {
     slug: "fitness-for-life",
     title: "Fitness For Life",
-    site: "fitness-for-life-client",
+    image: "fitness-for-life-client",
+    demo: "https://fitness-for-life-client.vercel.app/",
     repo: "Fitness-For-Life-Client",
     server: "fitness-for-life-server",
     tags: ["Next.js", "Node.js", "MongoDB", "Stripe", "Better Auth"],
@@ -25,7 +97,8 @@ export const projects = [
   {
     slug: "studynook",
     title: "StudyNook",
-    site: "studynook-hazel",
+    image: "studynook-hazel",
+    demo: "https://studynook-hazel.vercel.app/",
     repo: "studynook",
     server: "studynook-server",
     tags: ["Next.js", "Express", "MongoDB", "JWT"],
@@ -48,7 +121,8 @@ export const projects = [
   {
     slug: "book-hopper",
     title: "Book Hopper",
-    site: "book-hopper-k",
+    image: "book-hopper-k",
+    demo: "https://book-hopper-k.vercel.app/",
     repo: "Book-Hopper-k",
     tags: ["Next.js", "Tailwind CSS", "Better Auth", "Swiper"],
     summary:

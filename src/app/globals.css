@@ -386,6 +386,7 @@ nav .active:after {
   overflow: hidden;
 }
 .project {
+  position: relative;
   display: flex;
   flex-direction: column;
 }
@@ -393,6 +394,53 @@ nav .active:after {
   border-color: var(--accent);
   transform: translateY(-3px);
   color: var(--text);
+}
+.project-logo {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1.66;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, #ffffff19 1px, transparent 1px) center / 16px 16px,
+    radial-gradient(circle, var(--glow), var(--edge));
+}
+.preview.unity-grid {
+  background: linear-gradient(125deg, #16599d, #051834);
+}
+.preview.eventsphere {
+  background: linear-gradient(125deg, #628249, #10342c);
+}
+.campuschat {
+  --glow: #32a592;
+  --edge: #083e45;
+}
+.project-logo::before {
+  content: "";
+  position: absolute;
+  width: 52%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffffff30;
+  box-shadow:
+    0 0 0 28px #ffffff08,
+    0 0 0 56px #ffffff06;
+}
+.project-logo img {
+  position: relative;
+  width: 34%;
+  border-radius: 21%;
+  filter: drop-shadow(0 8px 12px #04121d55);
+}
+.team-label {
+  color: var(--accent);
+  background: var(--soft);
+  letter-spacing: normal;
+  white-space: nowrap;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
 }
 .preview {
   padding: 7% 6% 0;
@@ -414,6 +462,12 @@ nav .active:after {
   border-radius: 7px 7px 0 0;
   box-shadow: 0 3px 20px #05091055;
 }
+.project .preview:is(.unity-grid, .eventsphere) img {
+  object-fit: contain;
+  object-position: center;
+  box-shadow: none;
+  border-radius: 7px;
+}
 .project-info {
   padding: 23px;
   flex: 1;
@@ -421,8 +475,9 @@ nav .active:after {
   flex-direction: column;
   gap: 14px;
 }
-.project h3 svg {
-  color: var(--body);
+.project h3 {
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .project p,
 .history p {
@@ -452,9 +507,22 @@ nav .active:after {
   background: #121826;
   border-radius: 50%;
 }
-.project .text-link {
+.project-actions {
+  display: flex;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
   margin-top: auto;
   padding-top: 12px;
+}
+.project-actions a:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.project-actions a + a {
+  position: relative;
+  z-index: 1;
 }
 .skills {
   margin-top: 28px;
@@ -490,7 +558,7 @@ nav .active:after {
   flex: none;
 }
 /* Give the dark blue outline a light surface without recoloring the logo. */
-[data-theme="dark"] .skills img[src="/skills/mysql.svg"] {
+[data-theme="dark"] img[src="/skills/mysql.svg"] {
   background: #e4f4fb;
   border-radius: 5px;
   padding: 2px;
@@ -690,9 +758,17 @@ footer .wrap {
 .study .tags {
   margin-block: 22px;
 }
-.study .preview {
+.study > .eyebrow {
+  margin: 24px 0 -12px;
+}
+.study .preview,
+.study .project-logo {
   border-radius: 14px;
   margin-top: 34px;
+}
+.study .preview img {
+  aspect-ratio: auto;
+  height: auto;
 }
 .study h2 {
   font-size: 26px;
@@ -732,11 +808,15 @@ footer .wrap {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
+  .project:last-child:nth-child(odd) .project-logo {
+    aspect-ratio: auto;
+    min-width: 0;
+  }
   .project:last-child:nth-child(odd) .preview {
     padding: 6%;
     align-content: center;
   }
-  .project:last-child:nth-child(odd) img {
+  .project:last-child:nth-child(odd) .preview img {
     aspect-ratio: auto;
     border-radius: 7px;
   }
