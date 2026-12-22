@@ -13,10 +13,33 @@ async function request(url) {
   return response;
 }
 
+// The public listing remains available when the shared REST quota runs out.
+async function repositoryListing() {
+  const response = await request("https://github.com/kawser0x?tab=repositories&sort=updated");
+  const html = await response.text();
+  const repos = [];
+  for (const row of html.split("</li>")) {
+    const name = row.match(/href="\/kawser0x\/([\w.-]+)"\s+itemprop="name codeRepository"/)?.[1];
+    if (!name) continue;
+    const date = Date.parse(row.match(/<relative-time datetime="([^"]+)"/)?.[1]);
+    if (!Number.isFinite(date)) continue;
+    repos.push({
+      id: name,
+      name,
+      link: "https://github.com/kawser0x/" + name,
+      date,
+      language: row.match(/itemprop="programmingLanguage">([^<]+)/)?.[1],
+    });
+    if (repos.length === 3) return repos;
+  }
+  throw new Error("Incomplete GitHub repository listing");
+}
+
 async function github() {
   const response = await request(
     "https://api.github.com/users/kawser0x/repos?type=owner&sort=updated&direction=desc&per_page=3",
-  );
+  ).catch(() => null);
+  if (!response) return repositoryListing();
   const repos = await response.json();
   return repos.map((repo) => ({
     id: repo.id,

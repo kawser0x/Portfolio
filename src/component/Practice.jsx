@@ -183,14 +183,14 @@ function GithubActivity({ activity, year, setYear }) {
                       {repo.description && <span>{repo.description}</span>}
                       <div className="repo-meta">
                         {repo.language && <span>{repo.language}</span>}
-                        <span>
+                        {repo.stars != null && <span>
                           <FiStar aria-hidden="true" />
                           {repo.stars} {repo.stars === 1 ? "star" : "stars"}
-                        </span>
-                        <span>
+                        </span>}
+                        {repo.forks != null && <span>
                           <FiGitBranch aria-hidden="true" />
                           {repo.forks} {repo.forks === 1 ? "fork" : "forks"}
-                        </span>
+                        </span>}
                       </div>
                     </div>
                     <time dateTime={new Date(repo.date).toISOString()}>

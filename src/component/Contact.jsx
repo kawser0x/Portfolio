@@ -38,7 +38,7 @@ export default function Contact({ standalone = false }) {
       <div className="contact-message">
         <FormHeading>Send a message</FormHeading>
         <ContactForm
-          configured={Boolean(key && key !== "YOUR_WEB3FORMS_KEY")}
+          accessKey={key === "YOUR_WEB3FORMS_KEY" ? "" : key}
           email={email}
         />
       </div>

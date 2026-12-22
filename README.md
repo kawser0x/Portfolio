@@ -13,7 +13,7 @@ Use `npm start` to preview a production build.
 Set these values in the hosting environment or in an untracked `.env.local` for development.
 
 - `SITE_URL` should contain the full public origin, including https, for absolute social preview URLs. The site falls back to the Vercel production hostname or localhost. Rebuild after changing it.
-- `WEB3FORMS_ACCESS_KEY` connects the contact API to the inbox registered with Web3Forms. When absent, visitors can open a prefilled email in their own app. Restart the server after changing it.
+- Set `WEB3FORMS_ACCESS_KEY` to the public form key from Web3Forms. The browser submits directly to Web3Forms, so visitors can see this key. Never use a private API token here. Without a key the form opens a prefilled email draft. Restart the server after changing it.
 
 ## Updating content
 

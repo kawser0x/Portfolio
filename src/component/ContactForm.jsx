@@ -7,15 +7,24 @@ const fields = [
   ["subject", "Subject", 200],
   ["message", "Message", 5000],
 ];
-export default function ContactForm({ configured, email }) {
+export default function ContactForm({ accessKey, email }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(null);
   async function submit(event) {
     event.preventDefault();
+    if (busy) return;
     const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form));
+    const data = new FormData(form);
+    if (data.has("botcheck")) return;
+    const values = Object.fromEntries(
+      fields.map(([name]) => [name, String(data.get(name) ?? "").trim()]),
+    );
     if (Object.values(values).some((v) => !v.trim())) {
       setStatus({ message: "Please complete all fields." });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+      setStatus({ message: "Please enter a valid email address." });
       return;
     }
     const draft =
@@ -27,7 +36,7 @@ export default function ContactForm({ configured, email }) {
       encodeURIComponent(
         values.message + "\n\n" + values.name + "\n" + values.email,
       );
-    if (!configured) {
+    if (!accessKey) {
       window.location.href = draft;
       setStatus({
         message:
@@ -41,18 +50,23 @@ export default function ContactForm({ configured, email }) {
     setBusy(true);
     setStatus(null);
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          ...values,
+          access_key: accessKey,
+          from_name: "Kawser Portfolio",
+        }),
       });
-      const data = await res.json();
-      if (res.ok && data.success === true) {
+      const result = await res.json();
+      if (res.ok && result.success === true) {
         form.reset();
-        setStatus({ info: true, message: data.message });
+        setStatus({ info: true, message: "Thank you! Your message was submitted." });
       } else
         setStatus({
-          message: data.message || "Unable to send your message.",
+          message: "Unable to send your message. Please try again or use email.",
           draft,
         });
     } catch {
@@ -66,7 +80,7 @@ export default function ContactForm({ configured, email }) {
     }
   }
   return (
-    <form onSubmit={submit} onChange={() => setStatus(null)}>
+    <form method="post" onSubmit={submit} onChange={() => setStatus(null)}>
       {fields.map(([name, label, length]) => (
         <label key={name}>
           {label}
@@ -90,11 +104,12 @@ export default function ContactForm({ configured, email }) {
           )}
         </label>
       ))}
-      {!configured && (
+      <input type="checkbox" name="botcheck" hidden tabIndex={-1} autoComplete="off" />
+      {!accessKey && (
         <small>This opens your email app with a draft ready to send.</small>
       )}
       <button className="button" disabled={busy}>
-        {busy ? "Sending…" : configured ? "Send message" : "Open email draft"}
+        {busy ? "Sending…" : accessKey ? "Send message" : "Open email draft"}
         <FiArrowUpRight />
       </button>
       {status && (
