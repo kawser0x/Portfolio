@@ -1,7 +1,9 @@
 import Projects from "@/component/Projects";
-
-const ProjectsPage = () => {
-  return <Projects />;
+export const metadata = {
+  title: "Projects",
+  description:
+    "Case studies on Stripe payments, booking conflicts and catalog search.",
 };
-
-export default ProjectsPage;
+export default function Page() {
+  return <Projects standalone />;
+}

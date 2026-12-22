@@ -1,7 +1,10 @@
 import Contact from "@/component/Contact";
-
-const ContactPage = () => {
-  return <Contact />;
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Contact",
+  description:
+    "Contact Kawser Ahamad about software development, projects and collaboration.",
 };
-
-export default ContactPage;
+export default function Page() {
+  return <Contact standalone />;
+}

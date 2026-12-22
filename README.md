@@ -1,96 +1,27 @@
-# Kawser Ahamad - Software Engineer Portfolio
+# Kawser Ahamad | Developer portfolio
 
-A modern, responsive personal portfolio website built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, and **DaisyUI v5**. Designed to highlight full-stack projects, core computer science background, and competitive programming achievements.
+A Next.js App Router site built with React, Tailwind CSS and React Icons. The homepage brings together the project case studies, skills, Codeforces activity, education and contact form. Each section is also available on its own route.
 
----
+## Local development
 
-## 🌟 Key Features
+Run `npm install`, then `npm run dev`. Open [localhost:3000](http://localhost:3000).
+Run `npm run lint -- --max-warnings=0` and `npm run build` before deploying.
+Use `npm start` to preview a production build.
 
-- 🌓 **Dark & Light Mode Toggle**: Interactive theme switcher with persistent user preference stored in `localStorage`.
-- 🚀 **Featured Projects Showcase**: Project cards featuring live demo links, GitHub repositories, tech stack badges, and optimized preview image banners.
-- 📱 **Fully Responsive Layout**: Built with a mobile-first approach using Tailwind CSS and DaisyUI components.
-- ⚡ **Optimized Performance**: Pre-rendered static pages using Next.js App Router for maximum speed and instant page loads.
-- 🏆 **Competitive Programming Highlight**: Dedicated section detailing C++ problem-solving and Codeforces profile integration.
+## Deployment
 
----
+Set these values in the hosting environment or in an untracked `.env.local` for development.
 
-## 🛠️ Tech Stack
+- `SITE_URL` should contain the full public origin, including https, for absolute social preview URLs. The site falls back to the Vercel production hostname or localhost. Rebuild after changing it.
+- `WEB3FORMS_ACCESS_KEY` connects the contact API to the inbox registered with Web3Forms. When absent, visitors can open a prefilled email in their own app. Restart the server after changing it.
 
-- **Framework**: [Next.js 16](https://nextjs.org/) (App Router)
-- **UI Library**: [React 19](https://react.dev/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) & [DaisyUI v5](https://daisyui.com/)
-- **Deployment**: [Vercel](https://vercel.com/)
-- **Icons & Assets**: Lucide / SVG Icons & Next.js Image Optimization
+## Updating content
 
----
-
-## 💻 Featured Projects
-
-### 1. 🏋️ [Fitness For Life](https://fitness-for-life-client.vercel.app/)
-
-- **Description**: Full-stack fitness & wellness platform enabling users to discover and book workout sessions with verified trainers via Stripe, join community forum discussions, and track personal fitness goals.
-- **Tech Stack**: `React`, `Next.js`, `Tailwind CSS`, `Stripe`, `Node.js`, `MongoDB`
-- **Links**: [Live Demo](https://fitness-for-life-client.vercel.app/) | [GitHub Repository](https://github.com/kawser0x/Fitness-For-Life-Client)
-
-### 2. 📚 [StudyNook](https://studynook-hazel.vercel.app/)
-
-- **Description**: Private study space reservation system allowing university students to search and instantly book quiet library study pods and group rooms with real-time slot conflict checks.
-- **Tech Stack**: `Next.js`, `React`, `Tailwind CSS`, `DaisyUI`, `Node.js`, `MongoDB`
-- **Links**: [Live Demo](https://studynook-hazel.vercel.app/) | [GitHub Repository](https://github.com/kawser0x/studynook)
-
-### 3. 📖 [Book Hopper](https://book-hopper-k.vercel.app/)
-
-- **Description**: Online digital book borrowing platform empowering readers to explore literature, science, and technology books, manage borrowing history, and review reads across all devices.
-- **Tech Stack**: `Next.js`, `React`, `Tailwind CSS`, `DaisyUI`, `Express`, `MongoDB`
-- **Links**: [Live Demo](https://book-hopper-k.vercel.app/) | [GitHub Repository](https://github.com/kawser0x/Book-Hopper-k)
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-Ensure you have [Node.js](https://nodejs.org/) (v18 or higher) installed on your machine.
-
-### Installation
-
-1. **Clone the repository**:
-
-   ```bash
-   git clone https://github.com/kawser0x/Protfolio.git
-   cd Protfolio
-   ```
-
-2. **Install dependencies**:
-
-   ```bash
-   npm install
-   ```
-
-3. **Run the development server**:
-
-   ```bash
-   npm run dev
-   ```
-
-4. **Open in Browser**:
-   Navigate to [http://localhost:3000](http://localhost:3000) to view the application live.
-
----
-
-## 🛠️ Build & Scripts
-
-- `npm run dev`: Starts the Next.js development server.
-- `npm run build`: Compiles an optimized production build.
-- `npm run start`: Launches the production server.
-- `npm run lint`: Runs ESLint checks across the codebase.
-
----
-
-## 📬 Contact & Socials
-
-- **Developer**: Kawser Ahamad
-- **Location**: Sylhet, Bangladesh
-- **GitHub**: [github.com/kawser0x](https://github.com/kawser0x)
-- **LinkedIn**: [linkedin.com/in/kawser-ahamad-09k](https://www.linkedin.com/in/kawser-ahamad-09k/)
-- **Codeforces**: [codeforces.com/profile/kawser0x](https://codeforces.com/profile/kawser0x)
+- Edit `src/projects.js` for project descriptions, repository links and technical decisions. The same data generates the cards and detail routes. Images in `public` use each demo's Vercel subdomain as the filename. Fitness For Life and StudyNook use homepage captures. Book Hopper uses the banner from its project repository.
+- Edit `src/component/Links.jsx` to update the résumé, email or public profiles.
+- The homepage and About page load `/api/activity` on visit and check again every ten minutes while visible. No token or scheduled job is required. The route reads the [public GitHub feed](https://github.com/kawser0x.atom) and the [Codeforces profile](https://codeforces.com/profile/kawser0x) via user.status and user.rating. The chart shows up to 30 recent contests. Totals cover all rated contests and unique accepted problems.
+- The contribution calendar reads the [public GitHub calendar](https://github.com/users/kawser0x/contributions). It uses the daily counts from GitHub’s tooltips and the color levels from its calendar cells. Changes to GitHub’s markup may require updating the parser in `src/app/api/activity/route.js`.
+- GitHub defaults to its rolling year. The year selector loads `/api/activity?year=YYYY` on demand from 2024 onward. Each calendar is cached separately and the current year ends at today's UTC date.
+- The Codeforces heatmap counts all attempts by Bangladesh date, using the same submissions as the unique solved count. The default window includes today and the previous 364 days. Selecting a year recalculates active days and longest streak within that year. Color levels start at 1, 2, 4 and 8 submissions per day.
+- Each server instance caches the three sources independently for ten minutes. Failed requests retry on demand after a minute. The UI labels stale data and uses a dated Codeforces snapshot if no successful response is available.
+- Edit `src/component/Skills.jsx` to update the skills on the homepage and Skills page.

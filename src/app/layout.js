@@ -1,22 +1,32 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
+import Navbar from "@/component/Navbar";
+import Footer from "@/component/Footer";
 
 const inter = Inter({ subsets: ["latin"] });
-
+const domain =
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL &&
+    "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL);
 export const metadata = {
-  title: "Kawser | Software Engineer Portfolio",
+  metadataBase: new URL(domain || "http://localhost:3000"),
+  title: {
+    default: "Kawser Ahamad | Full-Stack Developer",
+    template: "%s | Kawser Ahamad",
+  },
   description:
-    "Portfolio of Kawser, a Software Engineering student and full-stack developer.",
+    "Full-stack developer and software engineering student in Sylhet, Bangladesh. Explore my web applications, architecture decisions and competitive programming work.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="scroll-smooth" data-theme="light">
-      <body className={`${inter.className} flex flex-col min-h-screen`}>
+    <html lang="en" data-theme="dark" data-scroll-behavior="smooth">
+      <body className={inter.className}>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
         <Navbar />
-        <main className="flex-grow pt-16">{children}</main>
+        <main id="main">{children}</main>
         <Footer />
       </body>
     </html>

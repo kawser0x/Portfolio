@@ -1,17 +1,21 @@
-import Hero from "./hero/page";
-import Approach from "@/component/Approach";
+import Hero from "@/component/Hero";
 import Skills from "@/component/Skills";
 import Projects from "@/component/Projects";
 import Contact from "@/component/Contact";
+import About from "@/component/About";
+import Practice from "@/component/Practice";
+
+export const dynamic = "force-dynamic";
 
 export default function Home() {
   return (
-    <main>
+    <>
       <Hero />
-      <Approach />
-      <Skills />
       <Projects />
+      <Skills />
+      <Practice />
+      <About />
       <Contact />
-    </main>
+    </>
   );
 }

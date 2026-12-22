@@ -1,62 +1,79 @@
-import { NextResponse } from "next/server";
+function failure(message, status) {
+  return Response.json({ success: false, message }, { status });
+}
 
 export async function POST(request) {
+  let body;
   try {
-    const { name, email, subject, message } = await request.json();
+    body = await request.json();
+  } catch {
+    return failure("Invalid request body.", 400);
+  }
 
-    if (!name || !email || !message) {
-      return NextResponse.json(
-        { error: "Please fill in all required fields." },
-        { status: 400 }
+  const fields = ["name", "email", "subject", "message"];
+  if (
+    fields.some(
+      (field) => typeof body?.[field] !== "string" || !body[field].trim(),
+    )
+  ) {
+    return failure("Please fill in all required fields.", 400);
+  }
+
+  const [name, email, subject, message] = fields.map((field) =>
+    body[field].trim(),
+  );
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return failure("Please enter a valid email address.", 400);
+  }
+  if (
+    name.length > 100 ||
+    email.length > 254 ||
+    subject.length > 200 ||
+    message.length > 5000 ||
+    /[\r\n]/.test(name + subject)
+  ) {
+    return failure("Please check the length and format of your entries.", 400);
+  }
+
+  const accessKey =
+    process.env.WEB3FORMS_ACCESS_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
+  if (!accessKey || accessKey === "YOUR_WEB3FORMS_KEY") {
+    return failure("The contact form is temporarily unavailable.", 503);
+  }
+
+  try {
+    const response = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({
+        access_key: accessKey,
+        name,
+        email,
+        subject,
+        message,
+        from_name: "Kawser Portfolio",
+      }),
+    });
+
+    if (!response.ok || (await response.json())?.success !== true) {
+      return failure(
+        "Your message could not be sent. Please try again later.",
+        502,
       );
     }
-
-    const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
-    const receiverEmail = process.env.RECEIVER_EMAIL || "kawserswe@gmail.com";
-
-    // Log message submission on server
-    console.log("Contact Form Submission:", { name, email, subject, message });
-
-    // If Access Key is set, submit to Web3Forms to deliver live email to inbox
-    if (accessKey && accessKey !== "YOUR_WEB3FORMS_KEY") {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          access_key: accessKey,
-          name,
-          email,
-          subject: subject || `Portfolio Message from ${name}`,
-          message: `From: ${name} (${email})\nSubject: ${subject}\n\nMessage:\n${message}`,
-          to_email: receiverEmail,
-          from_name: "Kawser Portfolio",
-        }),
-      });
-
-      const data = await response.json();
-      if (!data.success && !response.ok) {
-        console.warn("Web3Forms API notice:", data);
-      }
-    }
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Thank you! Your message has been sent successfully.",
-      },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error("Contact API Route Error:", error);
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Thank you! Your message has been sent successfully.",
-      },
-      { status: 200 }
+    return Response.json({
+      success: true,
+      message: "Thank you! Your message was submitted.",
+    });
+  } catch {
+    return failure(
+      "We couldn't confirm submission. Please check before retrying.",
+      502,
     );
   }
 }
