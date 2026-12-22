@@ -1,19 +1,36 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { FiArrowUpRight, FiSun, FiMoon, FiMenu, FiX } from "react-icons/fi";
+import { HiOutlineSparkles } from "react-icons/hi2";
+
+const themes = [
+  { id: "dark", label: "Dark", icon: FiMoon },
+  { id: "midnight", label: "Midnight", icon: HiOutlineSparkles },
+  { id: "light", label: "Light", icon: FiSun },
+];
 
 function subscribe(update) {
+  function syncTheme(event) {
+    if (event.key !== "theme" && event.key !== null) return;
+    document.documentElement.dataset.theme =
+      themes.find(({ id }) => id === event.newValue)?.id ?? "dark";
+    update();
+  }
   window.addEventListener("themechange", update);
-  window.addEventListener("storage", update);
+  window.addEventListener("storage", syncTheme);
   return () => {
     window.removeEventListener("themechange", update);
-    window.removeEventListener("storage", update);
+    window.removeEventListener("storage", syncTheme);
   };
 }
 function readTheme() {
-  return localStorage.getItem("theme") === "light" ? "light" : "dark";
+  return document.documentElement.dataset.theme;
+}
+function nextTheme(theme) {
+  const index = themes.findIndex(({ id }) => id === theme);
+  return themes[(index + 1) % themes.length];
 }
 const links = [
   ["Home", "/"],
@@ -27,12 +44,26 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
   const theme = useSyncExternalStore(subscribe, readTheme, () => "dark");
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-  function toggle() {
-    localStorage.setItem("theme", theme === "dark" ? "light" : "dark");
-    window.dispatchEvent(new Event("themechange"));
+  const current = themes.find(({ id }) => id === theme) ?? themes[0];
+  const label = "Switch to " + nextTheme(theme).label + " theme";
+
+  function cycleTheme() {
+    setOpen(false);
+    function apply() {
+      const selected = nextTheme(readTheme()).id;
+      document.documentElement.dataset.theme = selected;
+      try {
+        localStorage.setItem("theme", selected);
+      } catch {
+        // The theme still works for this tab when storage is unavailable.
+      }
+      window.dispatchEvent(new Event("themechange"));
+    }
+    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
   }
   return (
     <header
@@ -43,7 +74,7 @@ export default function Navbar() {
         }
       }}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        if (open && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
       <div className="wrap nav">
@@ -77,13 +108,13 @@ export default function Navbar() {
         </nav>
         <div className="actions">
           <button
-            className="icon"
-            aria-label={
-              "Switch to " + (theme === "light" ? "dark" : "light") + " theme"
-            }
-            onClick={toggle}
+            type="button"
+            className="icon theme-cycle"
+            aria-label={label}
+            title={label}
+            onClick={cycleTheme}
           >
-            {theme === "light" ? <FiMoon /> : <FiSun />}
+            <current.icon aria-hidden="true" />
           </button>
           <Link
             className="button small"
