@@ -2,6 +2,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/component/Navbar";
 import Footer from "@/component/Footer";
+import ScrollReveal from "@/component/ScrollReveal";
 
 const inter = Inter({ subsets: ["latin"] });
 const domain =
@@ -26,7 +27,7 @@ export default function RootLayout({ children }) {
           Skip to content
         </a>
         <Navbar />
-        <main id="main">{children}</main>
+        <ScrollReveal>{children}</ScrollReveal>
         <Footer />
       </body>
     </html>

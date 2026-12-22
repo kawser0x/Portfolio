@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiArrowUpRight, FiGitCommit } from "react-icons/fi";
+import { FiArrowUpRight, FiBook, FiGitBranch, FiStar } from "react-icons/fi";
+import { FaGithub } from "react-icons/fa";
 import { codeforces } from "./Links";
 import ContributionCalendar from "./ContributionCalendar";
 import { submissionCalendar } from "@/submissions";
@@ -152,24 +153,48 @@ function GithubActivity({ activity, year, setYear }) {
           </p>
         )}
       </div>
-      <div className="split">
-        <div>
-          <h3>Recent activity</h3>
-          <p>Follow a change to see the code behind it.</p>
+      <div className="split repositories">
+        <div className="repo-intro">
+          <svg className="branch-art" viewBox="0 0 180 120" fill="none" aria-hidden="true">
+            <g stroke="currentColor" strokeWidth="2">
+              <path d="M8 24H180M52 24C86 24 72 68 110 68H180M110 68C144 68 128 106 168 106H180" />
+              <circle cx="52" cy="24" r="6" fill="var(--panel)" />
+              <circle cx="142" cy="24" r="6" fill="var(--panel)" />
+              <circle cx="110" cy="68" r="6" fill="currentColor" />
+              <circle cx="168" cy="106" r="6" fill="var(--panel)" />
+            </g>
+          </svg>
+          <div className="repo-owner"><FaGithub aria-hidden="true" /> @kawser0x</div>
+          <h3>Recent repositories</h3>
+          <p>Explore my three most recently updated public repositories on GitHub.</p>
+          <a className="text-link" href="https://github.com/kawser0x?tab=repositories">
+            View all repositories <FiArrowUpRight aria-hidden="true" />
+          </a>
         </div>
         <div className="feed" aria-busy={loading}>
           {source?.data.length ? (
             <ul>
-              {source.data.map((event) => (
-                <li key={event.id}>
-                  <a href={event.link}>
-                    <FiGitCommit aria-hidden="true" />
+              {source.data.map((repo) => (
+                <li key={repo.id}>
+                  <a href={repo.link}>
+                    <FiBook aria-hidden="true" />
                     <div>
-                      <strong>{event.repo}</strong>
-                      <span>{event.text}</span>
+                      <strong>{repo.name}</strong>
+                      {repo.description && <span>{repo.description}</span>}
+                      <div className="repo-meta">
+                        {repo.language && <span>{repo.language}</span>}
+                        <span>
+                          <FiStar aria-hidden="true" />
+                          {repo.stars} {repo.stars === 1 ? "star" : "stars"}
+                        </span>
+                        <span>
+                          <FiGitBranch aria-hidden="true" />
+                          {repo.forks} {repo.forks === 1 ? "fork" : "forks"}
+                        </span>
+                      </div>
                     </div>
-                    <time dateTime={new Date(event.date).toISOString()}>
-                      {dateFormat.format(event.date)}
+                    <time dateTime={new Date(repo.date).toISOString()}>
+                      Updated {dateFormat.format(repo.date)}
                     </time>
                   </a>
                 </li>
@@ -178,10 +203,10 @@ function GithubActivity({ activity, year, setYear }) {
           ) : (
             <p>
               {loading
-                ? "Loading GitHub activity…"
+                ? "Loading repositories…"
                 : source
-                  ? "No recent public events."
-                  : "GitHub activity is temporarily unavailable."}
+                  ? "No public repositories."
+                  : "GitHub repositories are temporarily unavailable."}
             </p>
           )}
           {source && <Updated source={source} />}

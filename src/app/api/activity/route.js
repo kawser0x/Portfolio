@@ -1,4 +1,3 @@
-import { XMLParser } from "fast-xml-parser";
 import { groupSubmissions } from "@/submissions";
 
 async function request(url) {
@@ -15,48 +14,20 @@ async function request(url) {
 }
 
 async function github() {
-  const response = await request("https://github.com/kawser0x.atom");
-  const parser = new XMLParser({
-    ignoreAttributes: false,
-    isArray: (_, path) => path === "feed.entry",
-  });
-  const feed = parser.parse(await response.text()).feed;
-  if (!feed?.id) throw new Error("Invalid activity feed");
-  const events = [];
-  for (const entry of feed.entry ?? []) {
-    const link = entry.link?.["@_href"];
-    const title = entry.title?.["#text"];
-    const date = Date.parse(
-      entry.updated.replace(" UTC", "Z").replace(" ", "T"),
-    );
-    if (
-      !link?.startsWith("https://github.com/") ||
-      !title ||
-      !Number.isFinite(date)
-    )
-      continue;
-    const [, owner, repo] = new URL(link).pathname.split("/");
-    // Render only text from the feed. GitHub includes a full HTML fragment per push.
-    const quote = entry.content?.["#text"]?.match(
-      /<blockquote>([\s\S]*?)<\/blockquote>/i,
-    )?.[1];
-    const summary = quote
-      ?.replace(/<[^>]+>/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .replaceAll("&#39;", "'")
-      .replaceAll("&quot;", '"')
-      .replaceAll("&amp;", "&");
-    events.push({
-      id: entry.id,
-      link,
-      date,
-      repo: repo ? owner + "/" + repo : owner,
-      text: summary?.slice(0, 140) || title,
-    });
-    if (events.length === 4) break;
-  }
-  return events;
+  const response = await request(
+    "https://api.github.com/users/kawser0x/repos?type=owner&sort=updated&direction=desc&per_page=3",
+  );
+  const repos = await response.json();
+  return repos.map((repo) => ({
+    id: repo.id,
+    name: repo.name,
+    link: repo.html_url,
+    date: Date.parse(repo.updated_at),
+    description: repo.description,
+    language: repo.language,
+    stars: repo.stargazers_count,
+    forks: repo.forks_count,
+  }));
 }
 
 async function contributions(year) {

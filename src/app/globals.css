@@ -571,6 +571,42 @@ nav .active:after {
 .split p {
   margin: 18px 0;
 }
+#github .repositories {
+  gap: clamp(16px, 2vw, 28px);
+}
+.repo-intro {
+  position: relative;
+  min-width: 0;
+  padding: clamp(22px, 3vw, 36px);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 16px;
+  background: radial-gradient(ellipse at top right, var(--soft), transparent 78%), var(--panel);
+}
+.branch-art {
+  position: absolute;
+  right: 0;
+  top: 12px;
+  width: min(37%, 155px);
+  color: var(--accent);
+  opacity: 0.6;
+}
+.repo-owner {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: 600 14px var(--mono);
+}
+.repo-owner svg {
+  font-size: 32px;
+}
+.repo-intro h3 {
+  margin-top: 36px;
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+}
+.repo-intro p {
+  margin: 12px 0 20px;
+  max-width: 44ch;
+}
 .feed {
   min-width: 0;
   align-self: start;
@@ -592,7 +628,7 @@ nav .active:after {
   font-size: 15px;
   overflow-wrap: anywhere;
 }
-.feed li svg {
+.feed li a > svg {
   font-size: 20px;
   color: var(--accent);
 }
@@ -618,8 +654,21 @@ nav .active:after {
 .updated {
   margin-top: 10px;
 }
+.repo-meta,
+.repo-meta span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.repo-meta {
+  column-gap: 14px;
+  flex-wrap: wrap;
+}
+.repo-meta span {
+  font-size: 13px;
+}
 .feed[aria-busy="true"] {
-  min-height: 390px;
+  min-height: 270px;
 }
 @media (max-width: 580px) {
   .feed li a {
@@ -692,18 +741,83 @@ dd {
 .history p {
   margin: 10px 0 0;
 }
+#contact {
+  gap: clamp(16px, 2vw, 28px);
+}
+#contact > div {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 40px);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+#contact .contact-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at top right, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
+    var(--panel);
+  border-color: color-mix(in srgb, var(--accent) 23%, var(--line));
+}
+.contact-details p {
+  max-width: 40ch;
+  margin: 14px 0 0;
+}
 .contact-links {
   display: grid;
-  gap: 16px;
-  margin-top: 26px;
+  margin-top: 20px;
 }
-.contact-links a,
+.contact-links a {
+  gap: 12px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.contact-links small {
+  display: block;
+  color: var(--body);
+  font-size: 13px;
+}
+.contact-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 21px;
+}
+.contact-links a > svg {
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: transform 200ms;
+}
+.contact-links a:hover > svg {
+  transform: translate(2px, -2px);
+}
+#contact .contact-message > :is(h2, h3) {
+  font-size: 1.4rem;
+  margin-bottom: 22px;
+}
+.contact-message :is(input, textarea) {
+  background: var(--bg);
+  font-size: 16px;
+}
+@media (max-width: 390px) {
+  .contact-links a {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .contact-icon {
+    flex-basis: 34px;
+    height: 34px;
+  }
+}
 footer a {
   gap: 10px;
   width: fit-content;
-}
-.contact-links a > svg:first-child {
-  font-size: 21px;
 }
 form {
   display: grid;
@@ -1046,10 +1160,58 @@ footer .wrap {
     padding-inline: 8px;
     font-size: 13px;
   }
-  .contact-links a {
-    font-size: 14px;
+}
+@keyframes contact-open {
+  from {
+    opacity: 0;
+    transform: var(--contact-start, translateY(22px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"]:not(:focus-within) {
+    opacity: 0;
+  }
+  [data-reveal="visible"] {
+    animation: reveal-up 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay) backwards;
+  }
+  #contact > [data-reveal="visible"] {
+    animation-name: contact-open;
+    animation-duration: 720ms;
+  }
+  @media (min-width: 901px) {
+    #contact > [data-reveal="visible"] {
+      --contact-start: perspective(1100px) rotateY(var(--angle)) scale(0.96);
+      transform-origin: right center;
+      --angle: -26deg;
+    }
+    #contact .contact-message[data-reveal="visible"] {
+      transform-origin: left center;
+      --angle: 26deg;
+      animation-delay: 150ms;
+    }
+  }
+  [data-reveal="visible"]:focus-within {
+    opacity: 1 !important;
+    translate: none !important;
+    transform: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
