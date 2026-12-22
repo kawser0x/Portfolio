@@ -1228,10 +1228,35 @@ footer .wrap {
       animation-delay: 150ms;
     }
   }
-  [data-reveal="visible"]:focus-within {
+  [data-reveal="visible"]:is(:focus-visible, :has(:focus-visible)) {
     opacity: 1 !important;
     translate: none !important;
     transform: none !important;
+  }
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .text-link, footer a, .button.small, .calendar-panel select, .chart a {
+    min-height: 44px;
+    align-items: center;
+  }
+  .icon, .socials a {
+    width: 44px;
+    height: 44px;
+  }
+  .project-actions {
+    gap: 4px 8px;
+  }
+  .project-actions .text-link {
+    gap: 4px;
+  }
+}
+@media (max-width: 740px) {
+  .portrait::after {
+    right: -8%;
+  }
+  .project-actions .text-link {
+    font-size: 13px;
   }
 }
 
@@ -1468,13 +1493,9 @@ footer .wrap {
   form [role="alert"] { color: #ff9d9d; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root), ::view-transition-new(root) {
-    animation-duration: 240ms;
-  }
-  @supports not selector(::view-transition-new(root)) {
-    body, header, footer, .calendar-panel, .chart, #contact > div {
-      transition: color 200ms, background-color 200ms, border-color 200ms;
-    }
+  body, header, footer, .calendar-panel, .chart, #contact > div,
+  .skills, .feed ul, .repo-intro, .location, .tags span, input, textarea {
+    transition: color 200ms, background-color 200ms, border-color 200ms;
   }
 }
 

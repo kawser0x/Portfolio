@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FiArrowUpRight, FiSun, FiMoon, FiMenu, FiX } from "react-icons/fi";
 import { HiOutlineSparkles } from "react-icons/hi2";
 
@@ -47,23 +47,31 @@ export default function Navbar() {
   const current = themes.find(({ id }) => id === theme) ?? themes[0];
   const label = "Switch to " + nextTheme(theme).label + " theme";
 
+  useEffect(() => {
+    if (!open) return;
+    const mobile = window.matchMedia("(max-width: 900px)");
+    const close = () => setOpen(false);
+    function outside(event) {
+      if (!trigger.current?.closest("header")?.contains(event.target)) close();
+    }
+    mobile.addEventListener("change", close);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      mobile.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [open]);
+
   function cycleTheme() {
     setOpen(false);
-    function apply() {
-      const selected = nextTheme(readTheme()).id;
-      document.documentElement.dataset.theme = selected;
-      try {
-        localStorage.setItem("theme", selected);
-      } catch {
-        // The theme still works for this tab when storage is unavailable.
-      }
-      window.dispatchEvent(new Event("themechange"));
+    const selected = nextTheme(readTheme()).id;
+    document.documentElement.dataset.theme = selected;
+    try {
+      localStorage.setItem("theme", selected);
+    } catch {
+      // The theme still works for this tab when storage is unavailable.
     }
-    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.startViewTransition(apply);
-    } else {
-      apply();
-    }
+    window.dispatchEvent(new Event("themechange"));
   }
   return (
     <header
@@ -74,7 +82,7 @@ export default function Navbar() {
         }
       }}
       onBlur={(e) => {
-        if (open && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
       <div className="wrap nav">

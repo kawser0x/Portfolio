@@ -5,8 +5,9 @@ import { useLayoutEffect, useRef } from "react";
 
 const targets = [
   ".hero",
-  ".study > *",
-  "#projects .section-head > *",
+  // Keep navigation and action targets stationary during page transitions.
+  ".study > :not(a, .row)",
+  "#projects .section-head > div",
   "#projects .project",
   "#skills > .eyebrow",
   "#skills > :is(h1, h2)",
@@ -75,5 +76,5 @@ export default function ScrollReveal({ children }) {
     };
   }, [pathname]);
 
-  return <main id="main" ref={main}>{children}</main>;
+  return <main id="main" ref={main} tabIndex={-1}>{children}</main>;
 }
