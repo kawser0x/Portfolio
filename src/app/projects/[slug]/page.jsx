@@ -8,6 +8,7 @@ import {
 } from "react-icons/fi";
 import { projects } from "@/projects";
 import { Preview } from "@/component/Projects";
+import { ChatDemo, ProjectGallery } from "@/component/ProjectMedia";
 import { TechnologyTags } from "@/component/TechnologyIcon";
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
@@ -66,19 +67,56 @@ export default async function Page({ params }) {
           </a>
         )}
       </div>
-      <Preview large project={p} />
+      {p.gallery ? <ProjectGallery slides={p.gallery} /> : p.logo ? <ChatDemo /> : (
+        <a className="study-image" href={"/" + p.image + ".png"} target="_blank" rel="noreferrer"
+          aria-label={"Open full screenshot of " + p.title}>
+          <Preview large project={p} />
+        </a>
+      )}
+      {p.contribution && <>
+        <h2>My contribution</h2>
+        <p>{p.contribution}</p>
+      </>}
+      {p.evidence && <div className="evidence">
+        {p.evidence.map(([label, path]) => (
+          <a key={path} className="text-link" href={`https://github.com/kawser0x/${p.repo}/${path}`}>
+            <FiGithub aria-hidden="true" /> {label} <FiArrowUpRight aria-hidden="true" />
+          </a>
+        ))}
+      </div>}
       <h2>The problem</h2>
       <p>{p.problem}</p>
-      <h2>Design decision</h2>
+      <h2>How it works</h2>
       <p>{p.decision}</p>
-      <ol className="flow">
+      <ol className="flow" aria-label="Project workflow">
         {p.flow.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
+      <div className="architecture">
+        <h3>System components</h3>
+        <ul>{p.architecture.map((component) => <li key={component}>{component}</li>)}</ul>
+      </div>
+      <h2>Engineering trade-off</h2>
+      <p>{p.tradeoff}</p>
+      {p.slug === "eventsphere" && (
+        <aside className="study-proof">
+          <strong>5 of 5 inventory query checks passed</strong>
+          <p>
+            I ran the ticket and service availability queries against an
+            in-memory SQLite dataset. The checks cover ticket counts, empty
+            events, pending and rejected requests, and separate venues.
+            MySQL locking and simultaneous bookings still need an integration test.
+          </p>
+          <Link className="text-link" href="/notes#inventory">Read the test walkthrough <FiArrowRight /></Link>
+        </aside>
+      )}
+      {p.slug === "campuschat" && (
+        <Link className="text-link" href="/notes#reconnection">Read the reconnection notes <FiArrowRight /></Link>
+      )}
       <h2>Outcome</h2>
       <p>{p.result}</p>
-      <h2>What I’d test next</h2>
+      <h2>{p.slug === "book-hopper" ? "Next improvement" : "Test plan"}</h2>
       <p>{p.next}</p>
       <Link href={"/projects/" + next.slug} className="text-link">
         Next project · {next.title}

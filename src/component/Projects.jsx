@@ -8,14 +8,20 @@ export function Preview({ project, large = false, eager = false }) {
   if (project.logo) {
     return (
       <div className={"project-logo " + project.slug}>
-        <Image
-          src={"/" + project.slug + ".png"}
-          alt={project.title + " logo"}
-          width={320}
-          height={320}
-          sizes={large ? "260px" : "160px"}
-          loading={large || eager ? "eager" : "lazy"}
-        />
+        <div className="chat-card">
+          <Image
+            src={"/" + project.slug + ".png"}
+            alt={project.title + " logo"}
+            width={320}
+            height={320}
+            sizes="42px"
+            loading={large || eager ? "eager" : "lazy"}
+          />
+          <strong>{project.title}</strong>
+          <span>Local Wi-Fi</span>
+          <div className="bubble">Study group today?</div>
+          <div className="bubble">Library at 4!</div>
+        </div>
       </div>
     );
   }
@@ -47,7 +53,7 @@ export default function Projects({ standalone = false }) {
       <div className="section-head">
         <div>
           <div className="eyebrow">Portfolio</div>
-          <Heading>{standalone ? "All projects" : "Latest projects"}</Heading>
+          <Heading>{standalone ? "All projects" : "Selected projects"}</Heading>
         </div>
         {standalone ? (
           <a
@@ -76,10 +82,10 @@ export default function Projects({ standalone = false }) {
               <div className="project-actions">
                 <Link
                   className="text-link"
-                  aria-label={"Read case study for " + p.title}
+                  aria-label={(p.logo ? "Try demo & read case study for " : "Read case study for ") + p.title}
                   href={"/projects/" + p.slug}
                 >
-                  Read case study <FiArrowRight />
+                  {p.logo ? "Try demo & read case study" : "Read case study"} <FiArrowRight />
                 </Link>
                 {p.demo && (
                   <a

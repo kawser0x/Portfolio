@@ -1,11 +1,14 @@
+import Link from "next/link";
+import { FiArrowRight } from "react-icons/fi";
 import TechnologyIcon from "./TechnologyIcon";
 
 const skills = [
-  ["Frontend", ["React", "Next.js", "Tailwind CSS", "HTML", "CSS"]],
-  ["Backend", ["Node.js", "Express", "PHP", "REST APIs"]],
+  ["Core stack", ["React", "Next.js", "Node.js", "Express", "MongoDB"]],
+  ["Languages", ["JavaScript", "TypeScript", "C++", "Python", "C", "Java"]],
+  ["Web development", ["HTML", "CSS", "Tailwind CSS", "PHP", "REST APIs", "Socket.IO"]],
   ["Databases", ["MongoDB", "MySQL", "PostgreSQL"]],
-  ["Languages", ["JavaScript", "TypeScript", "C", "C++", "Python", "Java"]],
-  ["Tools", ["Git", "GitHub", "VS Code", "IntelliJ IDEA", "Sublime Text", "Figma"]],
+  ["Fundamentals", ["Data structures", "Algorithms", "Object-oriented programming", "Networking"]],
+  ["Tools", ["Git", "GitHub", "VS Code", "Figma", "IntelliJ IDEA", "Sublime Text"]],
 ];
 
 export default function Skills({ standalone = false }) {
@@ -15,7 +18,7 @@ export default function Skills({ standalone = false }) {
       <div className="eyebrow">Toolkit</div>
       <Heading>Technical skills</Heading>
       <div className="skills">
-        {skills.map(([name, items]) => (
+        {skills.slice(0, standalone ? skills.length : 5).map(([name, items]) => (
           <div key={name}>
             <h3>{name}</h3>
             <ul>
@@ -29,6 +32,7 @@ export default function Skills({ standalone = false }) {
           </div>
         ))}
       </div>
+      {!standalone && <Link className="text-link skills-more" href="/skills">All skills and tools <FiArrowRight /></Link>}
     </section>
   );
 }

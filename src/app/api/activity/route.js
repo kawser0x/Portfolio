@@ -162,7 +162,9 @@ const firstGithubYear = 2024;
 const readCodeforces = cached(codeforces);
 
 export async function GET(request) {
-  const year = new URL(request.url).searchParams.get("year") ?? "";
+  const params = new URL(request.url).searchParams;
+  const year = params.get("year") ?? "";
+  const compact = params.get("summary") === "1";
   const current = new Date().getUTCFullYear();
   const years = Array.from({ length: current - firstGithubYear + 1 }, (_, i) =>
     String(current - i),
@@ -178,10 +180,19 @@ export async function GET(request) {
       cached(() => contributions(year)),
     );
   const [github, codeforces, calendar] = await Promise.all([
-    readGithub(),
+    compact ? null : readGithub(),
     readCodeforces(),
     calendars.get(year)(),
   ]);
+  if (compact) {
+    return Response.json({
+      calendar: calendar && { ...calendar, data: { total: calendar.data.total } },
+      codeforces: codeforces && {
+        ...codeforces,
+        data: { solved: codeforces.data.solved, ratings: codeforces.data.ratings },
+      },
+    }, { headers: { "Cache-Control": "no-store" } });
+  }
   return Response.json(
     { github, codeforces, calendar, years },
     { headers: { "Cache-Control": "no-store" } },

@@ -6,13 +6,14 @@ import { useLayoutEffect, useRef } from "react";
 const targets = [
   ".hero",
   // Keep navigation and action targets stationary during page transitions.
-  ".study > :not(a, .row)",
+  ".study > :is(h1, h2, p, .flow, .tags)",
   "#projects .section-head > div",
   "#projects .project",
   "#skills > .eyebrow",
   "#skills > :is(h1, h2)",
   "#skills .skills > div",
   "#github .github-heading",
+  ".activity-summary dl",
   ".section .calendar-panel",
   ".section .split > *",
   ".section.split > *",

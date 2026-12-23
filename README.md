@@ -17,7 +17,8 @@ Set these values in the hosting environment or in an untracked `.env.local` for 
 
 ## Updating content
 
-- Edit `src/projects.js` for project descriptions, repositories and optional demo URLs. The same data generates the cards and detail routes. Projects with `logo: true` use `public/<slug>.png` from their repositories. Other projects use the preview filename specified by `image`.
+- Edit `src/projects.js` for case studies, contribution links, diagrams and gallery images. The first three projects appear on the homepage. The CampusChat preview is an interactive simulation with sample data.
+- The homepage uses `/api/activity?summary=1`. Detailed charts and the repository feed are on About. The engineering notes at `/notes` explain the EventSphere inventory filters. Run `node --test public/examples/booking-inventory.test.mjs` with Node 22.13+ to check those queries against an in-memory SQLite fixture.
 - Edit `src/component/Links.jsx` to update the résumé, email or public profiles.
 - The homepage and About page load `/api/activity` on visit and check again every ten minutes while visible. No token or scheduled job is required. The route reads the three most recently updated [public repositories](https://github.com/kawser0x?tab=repositories) via the GitHub REST API and the [Codeforces profile](https://codeforces.com/profile/kawser0x) via user.status and user.rating. The chart shows up to 30 recent contests. Totals cover all rated contests and unique accepted problems.
 - The contribution calendar reads the [public GitHub calendar](https://github.com/users/kawser0x/contributions). It uses the daily counts from GitHub’s tooltips and the color levels from its calendar cells. Changes to GitHub’s markup may require updating the parser in `src/app/api/activity/route.js`.

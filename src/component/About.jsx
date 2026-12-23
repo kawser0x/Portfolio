@@ -1,4 +1,5 @@
-import { FiDownload } from "react-icons/fi";
+import Link from "next/link";
+import { FiDownload, FiArrowRight } from "react-icons/fi";
 import { resume } from "./Links";
 export default function About({ standalone = false }) {
   const Heading = standalone ? "h1" : "h2";
@@ -8,18 +9,19 @@ export default function About({ standalone = false }) {
         <div className="eyebrow">Background</div>
         <Heading>About me</Heading>
         <p>
-          I’m Kawser, a software engineering student in Sylhet, Bangladesh. I
-          started with C and competitive programming. Today I build full-stack
-          applications and study how databases and APIs behave when people use
-          them at the same time.
+          I started programming in C. Competitive programming taught me to
+          look for the input that breaks a solution. Now I ask the same
+          questions about web apps. What happens when two students book the
+          same room, or a phone loses its connection halfway through a chat?
         </p>
-        <a className="text-link" href={resume}>
-          Download résumé <FiDownload />
-        </a>
+        <div className="row">
+          <a className="text-link" href={resume}>Download résumé <FiDownload /></a>
+          <Link className="text-link" href="/notes">Engineering notes <FiArrowRight /></Link>
+        </div>
       </div>
       <div className="history">
         <div>
-          <small>2024 – Present · Independent projects</small>
+          <small>2024 – Present · Individual and team projects</small>
           <h3>Full-stack development</h3>
           <p>
             Built 10+ web projects, including a fitness platform with paid

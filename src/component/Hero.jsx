@@ -2,22 +2,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { FiArrowDownRight, FiDownload, FiMapPin } from "react-icons/fi";
 import { Socials, resume } from "./Links";
-import portrait from "../../public/kawserbanner.jpg";
+import portrait from "../../public/kawser-headshot.png";
 
 export default function Hero({ standalone = false }) {
   return (
     <section className="hero">
       <div className="wrap intro">
         <div className="bio">
-          <div className="eyebrow">Hello, I’m</div>
+          <div className="eyebrow">Software engineering student</div>
           <h1>
             Kawser Ahamad<span>.</span>
           </h1>
           <h2>Full-Stack Developer</h2>
           <p>
-            I build web applications with React, Next.js, Node.js and MongoDB. I
-            study software engineering and solve competitive programming
-            problems in C++.
+            I build web apps for campus life, from a crisis response network
+            to a chat room that runs over local Wi-Fi. I work with React,
+            Node.js and Python, and solve algorithm problems in C++.
           </p>
           <div className="row">
             <Link

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiArrowUpRight, FiBook, FiGitBranch, FiStar } from "react-icons/fi";
+import Link from "next/link";
+import { FiArrowRight, FiArrowUpRight, FiBook, FiGitBranch, FiStar } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa";
 import { codeforces } from "./Links";
 import ContributionCalendar from "./ContributionCalendar";
@@ -25,7 +26,7 @@ const lastChecked = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-function useActivity(year) {
+function useActivity(year, compact = false) {
   const [activity, setActivity] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -35,7 +36,7 @@ function useActivity(year) {
       next = Infinity;
       try {
         const response = await fetch(
-          year ? "/api/activity?year=" + year : "/api/activity",
+          compact ? "/api/activity?summary=1" : year ? "/api/activity?year=" + year : "/api/activity",
           {
             signal: controller.signal,
           },
@@ -52,7 +53,9 @@ function useActivity(year) {
             (previous?.year === year ? asStale(previous.calendar) : null),
           codeforces: data.codeforces || asStale(previous?.codeforces),
         }));
-        const failed = [data.github, data.codeforces, data.calendar].some(
+        const sources = [data.codeforces, data.calendar];
+        if (!compact) sources.push(data.github);
+        const failed = sources.some(
           (source) => !source || source.stale,
         );
         next = Date.now() + (failed ? 60000 : 600000);
@@ -79,7 +82,7 @@ function useActivity(year) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [year]);
+  }, [year, compact]);
   return activity;
 }
 
@@ -316,6 +319,34 @@ function SubmissionHeatmap({ source, loading }) {
         </p>
       )}
     </div>
+  );
+}
+
+export function ActivitySummary() {
+  const activity = useActivity("", true);
+  const calendar = activity?.calendar;
+  const contests = activity?.codeforces;
+  const stats = contests?.data;
+  const missing = activity ? "Unavailable" : "…";
+  return (
+    <section className="wrap section activity-summary" id="github">
+      <div className="github-heading">
+        <div>
+          <div className="eyebrow">GitHub &amp; Codeforces</div>
+          <h2>Programming activity</h2>
+        </div>
+        <Link href="/about#github" className="text-link">
+          View activity history <FiArrowRight />
+        </Link>
+      </div>
+      <dl aria-busy={!activity}>
+        <div><dt>GitHub contributions · 12 months</dt><dd>{calendar?.data.total ?? missing}</dd></div>
+        <div><dt>Problems solved</dt><dd>{stats?.solved ?? missing}</dd></div>
+        <div><dt>Rated contests</dt><dd>{stats?.ratings.length ?? missing}</dd></div>
+        <div><dt>Peak rating</dt><dd>{stats?.ratings.length ? Math.max(...stats.ratings) : missing}</dd></div>
+      </dl>
+      {(calendar?.stale || contests?.stale) && <small>Showing the last available figures.</small>}
+    </section>
   );
 }
 
