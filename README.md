@@ -30,10 +30,10 @@ I cache each source independently in the [activity route](src/app/api/activity/r
 
 ## Run the checks
 
-The [activity tests](tests/activity.test.mjs) cover midnight in Dhaka, leap years and missed days. The [SQL examples](public/examples/booking-inventory.test.mjs) check EventSphere availability filters against in-memory SQLite. Both suites run offline. Run from the repository root with Node.js 24.
+The [route tests](tests/route.test.mjs) exercise the activity endpoint with fixed GitHub and Codeforces responses. They check concurrent summary and detail requests, leap-day counts, stale data and retry recovery. The [calendar tests](tests/activity.test.mjs) cover midnight in Dhaka and missed days. The [SQL examples](public/examples/booking-inventory.test.mjs) exercise EventSphere inventory filters with SQLite. Run from the repository root with Node.js 24.
 
 ```sh
-node --test tests/activity.test.mjs public/examples/booking-inventory.test.mjs
+node --test tests/activity.test.mjs tests/route.test.mjs public/examples/booking-inventory.test.mjs
 ```
 
 ## Local development
